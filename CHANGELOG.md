@@ -5,6 +5,12 @@ All notable changes to GDocker are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.4](https://github.com/Diaszano/gdocker/compare/v0.2.3...v0.2.4) (2026-12-17)
+
+### Bug Fixes
+
+* **build:** build the universal app one architecture at a time ([#17](https://github.com/Diaszano/gdocker/issues/17)) ([a389a0e](https://github.com/Diaszano/gdocker/commit/a389a0e4da84212ab3eef0b682c9b8c25a84b786))
+
 ## [0.2.3](https://github.com/Diaszano/gdocker/compare/v0.2.2...v0.2.3) (2026-12-17)
 
 ### Bug Fixes
