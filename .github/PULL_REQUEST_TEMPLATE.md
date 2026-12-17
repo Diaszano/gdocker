@@ -1,15 +1,14 @@
-## Summary
+## O que muda
 
-<!-- Briefly describe what this PR changes and why. -->
+<!-- O que foi alterado e por quê. Se fechar uma issue: Closes #123 -->
 
-## Related Issue
+## Como testar
 
-<!-- Fixes #123 -->
+<!-- Passos para conferir a mudança -->
 
 ## Checklist
 
-- [ ] PR title and commits follow [Conventional Commits](https://www.conventionalcommits.org/)
-- [ ] `make verify` passes locally (`fmt-check`, `lint`, `l10n-check`, `test`)
-- [ ] `make app` builds cleanly
-- [ ] New user-facing strings have both `en` and `pt-BR` entries in `Localizable.xcstrings`
-- [ ] Documentation updated (`README.md`, `README.pt-BR.md`, `docs/`, or `CHANGELOG.md`) if applicable
+<!-- Formatação, lint, testes, build, nome do branch e título já são checados pelo CI -->
+
+- [ ] Mudanças de comportamento têm teste
+- [ ] A documentação foi atualizada, se necessário
