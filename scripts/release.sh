@@ -8,7 +8,7 @@ version="${raw_version#v}"
 cd "$(dirname "$0")/.."
 
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" -c "Set :CFBundleVersion $version" scripts/Info.plist
-make app SWIFT_FLAGS="--arch arm64 --arch x86_64"
+make app ARCHS="arm64 x86_64"
 
 zip="build/GDocker-$version.zip"
 rm -f "$zip"
