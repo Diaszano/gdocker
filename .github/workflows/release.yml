@@ -65,7 +65,7 @@ jobs:
             -c "Set :CFBundleShortVersionString $VERSION" \
             -c "Set :CFBundleVersion $VERSION" \
             scripts/Info.plist
-          make app SWIFT_FLAGS="--arch arm64 --arch x86_64"
+          make app ARCHS="arm64 x86_64"
           ZIP="build/GDocker-$VERSION.zip"
           rm -f "$ZIP"
           ditto -c -k --keepParent build/GDocker.app "$ZIP"

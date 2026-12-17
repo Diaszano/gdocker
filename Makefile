@@ -7,7 +7,10 @@ endif
 endif
 
 APP := build/GDocker.app
-# `make app SWIFT_FLAGS="--arch arm64 --arch x86_64"` builds a universal app (scripts/release.sh does).
+# `make app ARCHS="arm64 x86_64"` builds a universal app (scripts/release.sh does): one build per
+# architecture joined with lipo, because SwiftTerm's build plugin breaks SwiftPM's two-arch build.
+# Each binary is copied out first: both architectures build into the same products directory.
+ARCHS ?= $(shell uname -m)
 SWIFT_FLAGS ?=
 SWIFT_FORMAT_CONFIG := .swift-format
 SWIFT_PATHS := Sources Tests
@@ -20,12 +23,16 @@ build:
 	swift build $(SWIFT_FLAGS)
 
 app:
-	swift build -c release $(SWIFT_FLAGS)
 	rm -rf $(APP)
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
-	bin="$$(swift build -c release $(SWIFT_FLAGS) --show-bin-path)"; \
-		cp "$$bin/GDocker" $(APP)/Contents/MacOS/GDocker; \
-		cp -R "$$bin/GDocker_GDocker.bundle" $(APP)/Contents/Resources/
+	set -e; bins=""; for arch in $(ARCHS); do \
+		swift build -c release --arch $$arch $(SWIFT_FLAGS); \
+		bin="$$(swift build -c release --arch $$arch $(SWIFT_FLAGS) --show-bin-path)"; \
+		cp "$$bin/GDocker" build/GDocker-$$arch; \
+		bins="$$bins build/GDocker-$$arch"; \
+	done; \
+	lipo -create $$bins -output $(APP)/Contents/MacOS/GDocker; rm -f $$bins; \
+	cp -R "$$bin/GDocker_GDocker.bundle" $(APP)/Contents/Resources/
 	cp scripts/Info.plist $(APP)/Contents/Info.plist
 	cp scripts/AppIcon.icns $(APP)/Contents/Resources/AppIcon.icns
 	codesign --force --deep -s - $(APP)
