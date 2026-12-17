@@ -28,6 +28,8 @@ jobs:
       codeql-languages: swift
       codeql-queries: security-extended
       codeql-runs-on: macos-latest
+      # The Swift build under CodeQL takes about 40 minutes on the macOS runner
+      codeql-timeout-minutes: 75
       # A reusable workflow cannot call ./.github/actions/setup-xcode, so its steps are repeated
       # here: Swift comes from the newest Xcode on the runner
       codeql-build: |
