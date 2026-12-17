@@ -34,3 +34,6 @@ updates:
     groups:
       swift:
         patterns: ['*']
+    ignore:
+      # Pinned in Package.swift: newer versions break the universal app build
+      - dependency-name: 'github.com/migueldeicaza/SwiftTerm'
