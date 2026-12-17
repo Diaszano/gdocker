@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: read
-  security-events: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,26 +17,25 @@ concurrency:
 
 jobs:
   codeql:
-    name: CodeQL (Swift)
-    runs-on: macos-latest
-    timeout-minutes: 45
     permissions:
-      security-events: write
-      packages: read
       contents: read
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/setup-xcode
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4
-        with:
-          languages: swift
-          queries: security-extended
-
-      - name: Build for CodeQL
-        run: swift build
-
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v4
+      security-events: write
+    uses: Diaszano/workflows/.github/workflows/security.yml@v2
+    with:
+      # Secret scan and dependency review stay off: this workflow never had them and skips PRs
+      gitleaks: false
+      dependency-review: false
+      codeql-languages: swift
+      codeql-queries: security-extended
+      codeql-runs-on: macos-latest
+      # The Swift build under CodeQL takes about 40 minutes on the macOS runner
+      codeql-timeout-minutes: 75
+      # A reusable workflow cannot call ./.github/actions/setup-xcode, so its steps are repeated
+      # here: Swift comes from the newest Xcode on the runner
+      codeql-build: |
+        XCODE="$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)"
+        sudo xcode-select -s "$XCODE/Contents/Developer"
+        export DEVELOPER_DIR="$XCODE/Contents/Developer"
+        xcodebuild -version
+        swift --version
+        swift build
