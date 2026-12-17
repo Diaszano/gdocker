@@ -5,6 +5,12 @@ All notable changes to GDocker are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.3](https://github.com/Diaszano/gdocker/compare/v0.2.2...v0.2.3) (2026-12-17)
+
+### Bug Fixes
+
+* **deps:** pin SwiftTerm to 1.99.4 to restore the universal build ([#16](https://github.com/Diaszano/gdocker/issues/16)) ([12b8f62](https://github.com/Diaszano/gdocker/commit/12b8f62b59f6949b3262b41fc5d56db6c515da61))
+
 ## [0.2.2](https://github.com/Diaszano/gdocker/compare/v0.2.1...v0.2.2) (2026-12-17)
 
 ### Bug Fixes
