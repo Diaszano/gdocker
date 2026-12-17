@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing release tag to rebuild and republish (e.g. v0.2.0)"
-        required: true
+        description: 'Existing release tag to rebuild and republish (e.g. v0.2.0); empty runs semantic-release'
+        required: false
         type: string
 
 permissions:
@@ -18,43 +18,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release-please:
-    name: Release Please
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    outputs:
-      release_created: ${{ steps.rp.outputs.release_created }}
-      tag: ${{ steps.rp.outputs.tag_name }}
-    steps:
-      - id: rp
-        uses: googleapis/release-please-action@v5
-        with:
-          # PAT so the release PR triggers CI and the merge re-triggers this workflow.
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
-
-      - name: Enable auto-merge on release PR
-        if: steps.rp.outputs.prs_created == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-          # Parsed in the shell: fromJSON() in the template fails the job when the output is not JSON.
-          PR_JSON: ${{ steps.rp.outputs.pr }}
-        run: |
-          PR="$(jq -r '.number // empty' <<<"$PR_JSON" 2>/dev/null || true)"
-          [ -n "$PR" ] || { echo "No release PR to auto-merge."; exit 0; }
-          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
+  # No verify here: it needs macOS, and the publish job runs `make verify` before building
+  release:
+    if: ${{ !inputs.tag }}
+    uses: Diaszano/workflows/.github/workflows/release.yml@v2
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
   publish:
     name: Build, Upload & Publish Homebrew Cask
-    needs: release-please
-    if: always() && (needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch')
+    needs: release
+    # Also runs without a new version when a tag is given by hand, to republish it
+    if: ${{ !cancelled() && (needs.release.outputs.released == 'true' || inputs.tag) }}
     runs-on: macos-latest
     timeout-minutes: 60
     permissions:
       contents: write
     env:
-      TAG: ${{ needs.release-please.outputs.tag || inputs.tag }}
+      TAG: ${{ inputs.tag || format('v{0}', needs.release.outputs.version) }}
       HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
     steps:
       - name: Require Homebrew tap credentials
@@ -70,8 +51,8 @@ jobs:
 
       - uses: ./.github/actions/setup-xcode
 
-      - name: Ensure SwiftLint is installed
-        run: command -v swiftlint >/dev/null 2>&1 || brew install swiftlint
+      - name: Setup project
+        uses: Diaszano/workflows/actions/setup@v2
 
       - name: Verify before release
         run: make verify
@@ -90,20 +71,17 @@ jobs:
           ditto -c -k --keepParent build/GDocker.app "$ZIP"
           SHA="$(shasum -a 256 "$ZIP" | cut -d' ' -f1)"
           printf '%s  %s\n' "$SHA" "GDocker-$VERSION.zip" > build/SHA256SUMS
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
-          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+          {
+            echo "version=$VERSION"
+            echo "sha256=$SHA"
+            echo "zip=$ZIP"
+          } >> "$GITHUB_OUTPUT"
 
+      # The release already exists: semantic-release created it with the tag
       - name: Upload release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          ZIP="${{ steps.build.outputs.zip }}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ZIP" build/SHA256SUMS --clobber
-          else
-            gh release create "$TAG" "$ZIP" build/SHA256SUMS --title "$TAG" --generate-notes
-          fi
+        run: gh release upload "$TAG" "${{ steps.build.outputs.zip }}" build/SHA256SUMS --clobber
 
       - name: Checkout Diaszano/homebrew-tap
         uses: actions/checkout@v7

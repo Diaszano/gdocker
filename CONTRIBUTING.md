@@ -6,7 +6,7 @@ Thank you for contributing to GDocker!
 
 - macOS 14 (Sonoma) or newer;
 - Xcode 16.4 or newer (Swift 6.1+ with bundled `swift format`);
-- [SwiftLint](https://github.com/realm/SwiftLint) (`brew install swiftlint`);
+- [mise](https://mise.jdx.dev), which pins [SwiftLint](https://github.com/realm/SwiftLint), actionlint and ShellCheck in `mise.toml` (`mise install`);
 - Python 3 (for `scripts/check_l10n.py`);
 - Git and `make`.
 
@@ -30,6 +30,8 @@ make hooks
    make verify
    make app
    ```
+
+   `mise run ci` runs the same checks as CI in one command.
 
 5. Keep each task in focused Conventional Commits.
 

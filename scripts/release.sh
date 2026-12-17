@@ -20,8 +20,8 @@ printf '%s  %s\n' "$sha" "GDocker-$version.zip" > build/SHA256SUMS
 
 cat <<EOF
 Built $zip (sha256 $sha), build/SHA256SUMS, and build/gdocker.rb.
-Next (automated): merge Conventional Commits into main; release-please opens a
-release PR with auto-merge, and its merge builds, uploads and updates the tap.
+Next (automated): merge Conventional Commits into main; semantic-release tags the
+version on that push, and the workflow builds, uploads and updates the tap.
 
 Or manually:
   gh release create v$version $zip build/SHA256SUMS --title v$version --generate-notes

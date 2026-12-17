@@ -1,0 +1,26 @@
+# Dependabot cannot read mise.toml, so this keeps the pinned dev tools up to date
+# through a weekly pull request.
+name: Mise tools
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mise-tools
+  cancel-in-progress: false
+
+jobs:
+  update:
+    uses: Diaszano/workflows/.github/workflows/mise-tools.yml@v2
+    with:
+      # The formatter and SwiftLint only run on macOS; tests and the build are left to the
+      # quality job of the pull request
+      runs-on: macos-latest
+      validate: mise run fmt-check && mise run lint
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
