@@ -169,7 +169,7 @@ make run     # compila e abre GDocker.app
 
 Contribuições são bem-vindas! Leia [CONTRIBUTING.md](CONTRIBUTING.md) para detalhes sobre setup de desenvolvimento, validação de traduções e diretrizes de PR.
 
-Commits seguem [Conventional Commits](https://www.conventionalcommits.org/) e branches seguem [Conventional Branch](https://conventional-branch.github.io/) (`feat/volume-search`, `fix/socket-discovery`); o CI valida os dois. Os releases são automáticos: o [release-please](https://github.com/googleapis/release-please) transforma os commits mergeados em nova versão, entrada no [CHANGELOG](CHANGELOG.md), GitHub Release e atualização do Homebrew Cask.
+Commits seguem [Conventional Commits](https://www.conventionalcommits.org/) e branches seguem [Conventional Branch](https://conventional-branch.github.io/) (`feat/volume-search`, `fix/socket-discovery`); o CI valida os dois. Os releases são automáticos: a cada push na `main`, o [semantic-release](https://semantic-release.gitbook.io/) transforma os commits mergeados em nova versão, entrada no [CHANGELOG](CHANGELOG.md), GitHub Release e atualização do Homebrew Cask.
 
 ---
 

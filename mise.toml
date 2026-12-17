@@ -1,0 +1,21 @@
+# Swift and swift-format come from Xcode; mise pins the remaining dev tools.
+[tools]
+swiftlint = "0.65.1"
+actionlint = "1.7.12"
+shellcheck = "0.12.0" # actionlint runs it on the workflow scripts
+
+# The tasks wrap the Makefile targets; .github/workflows/ci.yml runs `ci`.
+[tasks.fmt-check]
+run = "make fmt-check"
+
+[tasks.lint]
+run = ["make lint", "make l10n-check", "actionlint"]
+
+[tasks.test]
+run = "make test"
+
+[tasks.build]
+run = "make app"
+
+[tasks.ci]
+depends = ["fmt-check", "lint", "test", "build"]

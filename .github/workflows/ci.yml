@@ -4,52 +4,48 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
+# Job ids double as the check names a "main" ruleset requires (pr-checks, quality);
+# renaming them, or giving them a `name:`, changes the names the ruleset has to require
 jobs:
-  verify:
-    name: Verify & Build
+  pr-checks:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Validate branch name, PR title and commits
+        uses: Diaszano/workflows/actions/pr-checks@v2
+
+  quality:
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-      - uses: ./.github/actions/setup-xcode
+      # Swift comes from the newest Xcode on the runner, not from mise
+      - name: Select Xcode
+        uses: ./.github/actions/setup-xcode
 
-      - name: Cache SwiftPM dependencies
-        uses: actions/cache@v6
+      - name: Setup project
+        uses: Diaszano/workflows/actions/setup@v2
         with:
-          path: |
+          cache-paths: |
             .build
             ~/Library/Caches/org.swift.swiftpm
-          key: ${{ runner.os }}-spm-${{ hashFiles('Package.resolved') }}
-          restore-keys: |
-            ${{ runner.os }}-spm-
+          cache-key-files: Package.resolved
 
-      - name: Ensure SwiftLint is installed
-        run: |
-          if ! command -v swiftlint >/dev/null 2>&1; then
-            brew install swiftlint
-          fi
-          swiftlint version
-
-      - name: Check formatting
-        run: make fmt-check
-
-      - name: Run SwiftLint
-        run: make lint
-
-      - name: Check localizations
-        run: make l10n-check
-
-      - name: Run test suite
-        run: make test
-
-      - name: Build app bundle
-        run: make app
+      # The same task runs locally: fmt-check, lint, test and build of mise.toml
+      - name: Format, lint, test and build
+        run: mise run ci
